@@ -3,6 +3,7 @@ package com.ahmadanka.ticket_sales.repository;
 import com.ahmadanka.ticket_sales.dto.SeatResponse;
 import com.ahmadanka.ticket_sales.model.Seat;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,4 +15,10 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
             "from Seat s where s.event.id = :eventId and s.status = 'FREE' order by s.label")
     List<SeatResponse> findFreeByEventId(@Param("eventId") Long eventId);
 
+    @Modifying
+    @Query("update Seat s set s.status = 'RESERVED' " +
+            "where s.id = :seatId and s.event.id = :eventId and s.status = 'FREE'")
+    int reserveIfFree(@Param("seatId") Long seatId, @Param("eventId") Long eventId);
+
+    boolean existsByIdAndEventId(Long id, Long eventId);
 }
