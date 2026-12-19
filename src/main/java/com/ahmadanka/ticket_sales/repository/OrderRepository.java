@@ -19,4 +19,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Optional<OrderResponse> findOneForOwner(@Param("id") Long id, @Param("ownerId") Long ownerId);
 
     Optional<Order> findByIdAndOwnerId(Long id, Long ownerId);
+
+    Optional<Order> findBySeatIdAndOwnerId(Long seatId, Long ownerId);
 }

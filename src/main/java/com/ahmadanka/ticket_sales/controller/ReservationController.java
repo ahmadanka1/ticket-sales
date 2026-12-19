@@ -5,6 +5,7 @@ import com.ahmadanka.ticket_sales.model.AppUser;
 import com.ahmadanka.ticket_sales.model.Order;
 import com.ahmadanka.ticket_sales.repository.UserRepository;
 import com.ahmadanka.ticket_sales.service.ReservationService;
+import com.ahmadanka.ticket_sales.service.ReserveResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +30,10 @@ public class ReservationController {
 
         AppUser user = users.findByUsername(principal.getName()).orElseThrow();
 
-        Order order = service.reserve(eventId, seatId, user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ReservationResponse(order.getId(), seatId, user.getUsername()));
+        ReserveResult result = service.reserve(eventId, seatId, user);
+        Order order = result.order();
+        HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+
+        return ResponseEntity.status(status).body(new ReservationResponse(order.getId(), seatId, user.getUsername()));
     }
 }
