@@ -15,16 +15,18 @@ public class Order {
     @JoinColumn(name = "seat_id", unique = true)
     private Seat seat;
 
-    @Column(nullable = false)
-    private String customer;
-
+//    @Column(nullable = false)
+//    private String customer;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private AppUser owner;
     private Instant createdAt = Instant.now();
 
     protected Order() {}
 
-    public Order(Seat seat, String customer) {
+    public Order(Seat seat, AppUser owner) {
         this.seat = seat;
-        this.customer = customer;
+        this.owner=owner;
     }
 
     public Long getId() {
@@ -35,8 +37,8 @@ public class Order {
         return seat;
     }
 
-    public String getCustomer() {
-        return customer;
+    public AppUser getOwner() {
+        return owner;
     }
 
     public Instant getCreatedAt() {
