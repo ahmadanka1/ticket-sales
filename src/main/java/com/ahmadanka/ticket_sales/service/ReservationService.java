@@ -1,7 +1,9 @@
 package com.ahmadanka.ticket_sales.service;
 
+import com.ahmadanka.ticket_sales.error.OrderNotFoundException;
 import com.ahmadanka.ticket_sales.error.SeatNotFoundException;
 import com.ahmadanka.ticket_sales.error.SeatTakenException;
+import com.ahmadanka.ticket_sales.model.AppUser;
 import com.ahmadanka.ticket_sales.model.Order;
 import com.ahmadanka.ticket_sales.model.Seat;
 import com.ahmadanka.ticket_sales.repository.OrderRepository;
@@ -20,7 +22,7 @@ public class ReservationService {
     }
 
     @Transactional
-    public Order reserve(Long eventId, Long seatId, String customer) {
+    public Order reserve(Long eventId, Long seatId, AppUser user) {
         int updated = seats.reserveIfFree(seatId, eventId);
         if (updated == 0) {
             if (!seats.existsByIdAndEventId(seatId, eventId)) {
@@ -30,6 +32,15 @@ public class ReservationService {
         }
 
         Seat seat = seats.getReferenceById(seatId);
-        return orders.save(new Order(seat, customer));
+        return orders.save(new Order(seat, user));
+    }
+
+    @Transactional
+    public void cancel(Long orderId, AppUser user) {
+        Order order = orders.findByIdAndOwnerId(orderId, user.getId()).orElseThrow(OrderNotFoundException::new);
+
+        Long seatId = order.getSeat().getId();
+        orders.delete(order);
+        seats.release(seatId);
     }
 }

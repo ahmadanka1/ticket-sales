@@ -21,4 +21,8 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
     int reserveIfFree(@Param("seatId") Long seatId, @Param("eventId") Long eventId);
 
     boolean existsByIdAndEventId(Long id, Long eventId);
+
+    @Modifying
+    @Query("update Seat s set s.status = 'FREE' where s.id = :seatId")
+    int release(@Param("seatId") Long seatId);
 }
