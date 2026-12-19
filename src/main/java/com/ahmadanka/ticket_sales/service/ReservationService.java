@@ -22,17 +22,21 @@ public class ReservationService {
     }
 
     @Transactional
-    public Order reserve(Long eventId, Long seatId, AppUser user) {
+    public ReserveResult reserve(Long eventId, Long seatId, AppUser user) {
         int updated = seats.reserveIfFree(seatId, eventId);
-        if (updated == 0) {
-            if (!seats.existsByIdAndEventId(seatId, eventId)) {
-                throw new SeatNotFoundException();
-            }
-            throw new SeatTakenException();
+
+        if(updated==1){
+            Seat seat = seats.getReferenceById(seatId);
+            Order order = orders.save(new Order(seat, user));
+            return new ReserveResult(order, true);
         }
 
-        Seat seat = seats.getReferenceById(seatId);
-        return orders.save(new Order(seat, user));
+        if (!seats.existsByIdAndEventId(seatId, eventId)) {
+                throw new SeatNotFoundException();
+        }
+        return orders.findBySeatIdAndOwnerId(seatId, user.getId()).map(o -> new ReserveResult(o, false)).orElseThrow(SeatTakenException::new);
+
+
     }
 
     @Transactional
