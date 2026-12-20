@@ -48,7 +48,7 @@ check "bob cannot read alice's order"      404 "$(code -u $BO $B/orders/$OID)"
 check "bob cannot cancel alice's order"    404 "$(code -u $BO -X DELETE $B/orders/$OID)"
 check "alice's order survived"             200 "$(code -u $A $B/orders/$OID)"
 check "alice cancels her order"            204 "$(code -u $A -X DELETE $B/orders/$OID)"
-check "seat is free again"                 1   "$(curl -s $B/events/1/seats/free | grep -o '"id":6,' | wc -l | tr -d ' ')"
+check "seat is free again"                 1   "$(curl -s $B/events/1/seats/free?limit=500 | grep -o '"id":6,' | wc -l | tr -d ' ')"
 check "cancelled order is gone"            404 "$(code -u $A $B/orders/$OID)"
 
 echo "== race 1: 20 identical concurrent requests by alice for seat 11"
